@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Max kirana</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #f6f7fb;
+    }
+
+    /* NAVBAR */
+    .topBar {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+    }
+
+    .storeTitle {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .navLinks a {
+      color: white;
+      margin-left: 18px;
+      text-decoration: none;
+      font-size: 1.1rem;
+    }
+
+    /* SEARCH */
+    .searchContainer {
+      background: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .searchContainer input {
+      border: none;
+      outline: none;
+      padding-left: 6px;
+    }
+
+    /* PRODUCT GRID */
+    #productGrid {
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .productBox {
+      background: white;
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .productBox:hover {
+      transform: translateY(-5px);
+    }
+
+    .productImage {
+      width: 100%;
+      max-width: 150px;
+    }
+
+    .brandLabel {
+      color: #777;
+      font-size: 0.9rem;
+    }
+
+    .priceLabel {
+      color: #11998e;
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .addBtn {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      border: none;
+      color: white;
+      padding: 9px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .addBtn:hover {
+      opacity: 0.9;
+    }
+
+    .noData {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 1.2rem;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="topBar">
+    <h2 class="storeTitle">SANJARI GENERAL STORE</h2>
+
+    <div class="searchContainer">
+      <i class="ri-search-line"></i>
+      <input type="search" id="searchBox" placeholder="Search items..." onkeyup="handleSearch()" />
+    </div>
+
+    <div class="navLinks">
+      <a href="storefront.html">Groceries</a>
+      <a href="cart.html"><i class="ri-shopping-cart-line"></i></a>
+    </div>
+  </header>
+
+  <section id="productGrid"></section>
+
+  <script>
+    /* STORAGE KEYS */
+    const PRODUCT_STORAGE = "sanjari_products";
+    const CART_STORAGE = "sanjari_cart_items";
+
+    /* SEED DATA */
+    (function loadInitialProducts() {
+      if (localStorage.getItem(PRODUCT_STORAGE)) return;
+
+      const productList = [
+        { image: "amul-butter.jpg", name: "Amul Butter 500g", brand: "Amul", price: 260, id: crypto.randomUUID() },
+        { image: "amul-cheese.jpg", name: "Amul Cheese 200g", brand: "Amul", price: 130, id: crypto.randomUUID() },
+        { image: "milk-pouch.jpg", name: "Milk 1L", brand: "Local Dairy", price: 60, id: crypto.randomUUID() },
+        { image: "bread-loaf.jpg", name: "Brown Bread 400g", brand: "Bakers Choice", price: 45, id: crypto.randomUUID() },
+        { image: "atta.jpg", name: "Aashirvaad Atta 5kg", brand: "Aashirvaad", price: 320, id: crypto.randomUUID() },
+        { image: "salt.jpg", name: "Tata Salt 1kg", brand: "Tata", price: 28, id: crypto.randomUUID() },
+        { image: "sugar.jpg", name: "Refined Sugar 1kg", brand: "Daily Needs", price: 48, id: crypto.randomUUID() },
+        { image: "oil.jpg", name: "Sunflower Oil 1L", brand: "SunGold", price: 165, id: crypto.randomUUID() },
+      ];
+
+      localStorage.setItem(PRODUCT_STORAGE, JSON.stringify(productList));
+    })();
+
+    window.onload = () => showProducts();
+
+    /* RENDER PRODUCTS */
+    function showProducts(searchText = "") {
+      const grid = document.getElementById("productGrid");
+      const products = JSON.parse(localStorage.getItem(PRODUCT_STORAGE)) || [];
+
+      const matchedProducts = products.filter(p =>
+        p.name.toLowerCase().includes(searchText.toLowerCase())
+      );
+
+      if (matchedProducts.length === 0) {
+        grid.innerHTML = `<p class="noData">No matching products found</p>`;
+        return;
+      }
+
+      grid.innerHTML = matchedProducts.map(item => `
+        <div class="productBox">
+          <img src="images/${item.image}" class="productImage">
+          <h3>${item.name}</h3>
+          <p class="brandLabel">Brand: ${item.brand}</p>
+          <p class="priceLabel">₹${item.price}</p>
+          <button class="addBtn" onclick="addProductToCart('${item.id}')">Add to Cart</button>
+        </div>
+      `).join("");
+    }
+
+    function handleSearch() {
+      const text = document.getElementById("searchBox").value;
+      showProducts(text);
+    }
+
+    /* ADD TO CART */
+    function addProductToCart(productId) {
+      const products = JSON.parse(localStorage.getItem(PRODUCT_STORAGE)) || [];
+      const cart = JSON.parse(localStorage.getItem(CART_STORAGE)) || [];
+
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const existingItem = cart.find(c => c.id === productId);
+
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+
+      localStorage.setItem(CART_STORAGE, JSON.stringify(cart));
+      alert("✅ Item added to cart");
+    }
+  </script>
+
+</body>
+
+</html>
